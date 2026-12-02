@@ -33,19 +33,11 @@
       <span class="mw-header__logo-rest">studio</span>
     </a>
 
-    <div class="mw-header__status">
-      <span class="mw-header__status-pulse"></span>
-      <span>Available for Q2/Q3 Projects</span>
-      <span style="opacity: 0.4;">/</span>
-      <span id="header-clock">17:15 UTC</span>
-    </div>
-
     <nav class="mw-header__links" aria-label="Main Navigation">
       <a href="#expertise" class="mw-header__link" data-cursor="Craft">Expertise</a>
       <a href="#featured-projects" class="mw-header__link" data-cursor="Work">Work</a>
-      <a href="#kinetic-grid-section" class="mw-header__link" data-cursor="Lab">The Lab</a>
+      <a href="#about-helix" class="mw-header__link" data-cursor="About">About</a>
       <a href="#services" class="mw-header__link" data-cursor="Services">Services</a>
-      <a href="#estimator" class="mw-header__link" data-cursor="Scope">Estimator</a>
       <a href="#contact" class="mw-header__cta" data-cursor="Let's build">Start a Project</a>
     </nav>
 
@@ -69,21 +61,17 @@
         <span class="mw-menu__label">Selected Work</span>
         <span class="mw-menu__number">03</span>
       </a>
-      <a href="#kinetic-grid-section" class="mw-menu__item" data-cursor="Lab">
-        <span class="mw-menu__label">The Lab</span>
+      <a href="#about-helix" class="mw-menu__item" data-cursor="About">
+        <span class="mw-menu__label">About</span>
         <span class="mw-menu__number">04</span>
       </a>
       <a href="#services" class="mw-menu__item" data-cursor="Capabilities">
         <span class="mw-menu__label">Services</span>
         <span class="mw-menu__number">05</span>
       </a>
-      <a href="#estimator" class="mw-menu__item" data-cursor="Calculator">
-        <span class="mw-menu__label">Project Scope</span>
-        <span class="mw-menu__number">06</span>
-      </a>
       <a href="#contact" class="mw-menu__item" data-cursor="Inquire">
         <span class="mw-menu__label">Contact</span>
-        <span class="mw-menu__number">07</span>
+        <span class="mw-menu__number">06</span>
       </a>
     </div>
 
@@ -129,9 +117,9 @@
   <main>
 
 
-    <!-- Kinetic Grid Interactive Logo & Environment -->
-    <section id="kinetic-grid-section">
-      <div id="react-kinetic-grid-root"></div>
+    <!-- Helix Ribbon Hero & Client Showcase -->
+    <section id="about-helix">
+      <div id="react-helix-hero-root"></div>
     </section>
 
     <!-- Core Expertise Disciplines — Minimal Hover Image Reveal (Originkit Component) -->
@@ -200,7 +188,7 @@
     <section class="mw-services" id="services">
       <div class="mw-services__head eyebrow">
         <h2>Services & Capabilities</h2>
-        <a href="#estimator" style="color: var(--color-accent);" data-cursor="Scope">Calculate Estimate →</a>
+        <a href="#contact" style="color: var(--color-accent);" data-cursor="Inquire">Start a Project →</a>
       </div>
 
       <div class="mw-services__grid">
@@ -286,8 +274,6 @@
       </a>
 
       <div class="mw-footer__row">
-        <a href="mailto:contact@dezinelabs.com" class="mw-footer__email" data-cursor="Email">contact@dezinelabs.com</a>
-        
         <div class="mw-footer__socials">
           <a href="https://www.linkedin.com/in/ayush-poojary-7237362b9" target="_blank" rel="noopener noreferrer" data-cursor="LinkedIn">LinkedIn</a>
           <a href="https://www.instagram.com/dezine.labs?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" data-cursor="Instagram">Instagram</a>
@@ -308,7 +294,7 @@
 
   <!-- Entry Scripts -->
   <script type="module" src="/js/main.js"></script>
-  <script type="module" src="/js/kinetic-mount.tsx"></script>
+  <script type="module" src="/js/helix-hero-mount.tsx"></script>
   <script type="module" src="/js/hover-reveal-mount.tsx"></script>
   <script type="module" src="/js/upclose-gallery-mount.tsx"></script>
   <script type="module" src="/js/portfolio-mount.tsx"></script>

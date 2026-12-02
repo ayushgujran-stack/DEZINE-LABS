@@ -3,6 +3,17 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Ayush's WhatsApp number in international format (digits only)
+const WHATSAPP_NUMBER = "916360477416";
+const WHATSAPP_DISPLAY = "+91 63604 77416";
+
+const MIN_BUDGET = 5000;
+const MAX_BUDGET = 50000;
+
+function formatRupees(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
 export function BuildSomethingInteractive() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -10,7 +21,7 @@ export function BuildSomethingInteractive() {
     name: "",
     email: "",
     brief: "",
-    budget: "$10k - $25k",
+    budget: 25000,
   });
 
   // Auto-expand form when user clicks nav links targeting #contact
@@ -20,28 +31,48 @@ export function BuildSomethingInteractive() {
         setIsExpanded(true);
       }
     };
-    
-    // Check initial hash
+
     if (window.location.hash === "#contact") {
       setIsExpanded(true);
     }
 
-    // Intercept clicks on links targeting #contact
     const contactLinks = document.querySelectorAll('a[href="#contact"]');
+    const openOnClick = () => setIsExpanded(true);
     contactLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        setIsExpanded(true);
-      });
+      link.addEventListener("click", openOnClick);
     });
 
     window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      contactLinks.forEach((link) => {
+        link.removeEventListener("click", openOnClick);
+      });
+    };
   }, []);
+
+  const buildWhatsAppUrl = () => {
+    const message = [
+      "Hi Ayush, I'd like to start a project with DEZINE LABS.",
+      "",
+      `Name / Company: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Estimated Budget: ${formatRupees(formData.budget)}`,
+      `Project Brief: ${formData.brief}`,
+    ].join("\n");
+
+    const base = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : "https://wa.me/";
+    return `${base}?text=${encodeURIComponent(message)}`;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const url = buildWhatsAppUrl();
+    window.open(url, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
+
+  const budgetPercent = ((formData.budget - MIN_BUDGET) / (MAX_BUDGET - MIN_BUDGET)) * 100;
 
   return (
     <motion.div
@@ -52,7 +83,6 @@ export function BuildSomethingInteractive() {
       className="relative w-full max-w-4xl mx-auto overflow-hidden rounded-2xl border border-white/10 bg-[#161514] backdrop-blur-xl shadow-2xl transition-all duration-300"
     >
       <div className="relative z-10 p-6 md:p-10">
-        
         {/* Header Section */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}
@@ -70,7 +100,7 @@ export function BuildSomethingInteractive() {
           </h2>
 
           <p className="text-sm md:text-base text-neutral-400 max-w-xl">
-            Have an upcoming project or looking to build a new brand experience? Tell us about your goals.
+            Have an upcoming project or looking to build a new brand experience? Share your brief and connect with us directly on WhatsApp ({WHATSAPP_DISPLAY}).
           </p>
 
           {/* Expand pill button indicator */}
@@ -113,21 +143,31 @@ export function BuildSomethingInteractive() {
                     ✓
                   </div>
                   <h3 className="text-xl font-bold text-white font-heading">
-                    Brief Received
+                    WhatsApp Chat Ready
                   </h3>
                   <p className="text-sm text-neutral-300 max-w-md mx-auto">
-                    Thank you, {formData.name || "Partner"}. Our team will review your specifications and follow up within one business day.
+                    Thank you, {formData.name || "Partner"}. Your brief ({formatRupees(formData.budget)}) is prepared in WhatsApp.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setIsExpanded(false);
-                    }}
-                    className="mt-4 px-5 py-2 rounded-full border border-white/20 text-xs font-mono uppercase text-gray-300 hover:text-white hover:border-white transition-all"
-                  >
-                    Close Brief
-                  </button>
+                  <div className="pt-2 flex items-center justify-center gap-3 flex-wrap">
+                    <a
+                      href={buildWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-2 rounded-full bg-white text-black text-xs font-mono font-bold uppercase hover:bg-neutral-200 transition-all"
+                    >
+                      Open WhatsApp Again &rarr;
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setIsExpanded(false);
+                      }}
+                      className="px-5 py-2 rounded-full border border-white/20 text-xs font-mono uppercase text-gray-300 hover:text-white hover:border-white transition-all"
+                    >
+                      Close Brief
+                    </button>
+                  </div>
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5 text-left max-w-2xl mx-auto">
@@ -140,7 +180,7 @@ export function BuildSomethingInteractive() {
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Alex Mercer"
+                        placeholder="e.g. Rohan Mehta"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-neutral-500 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 transition-all"
@@ -155,7 +195,7 @@ export function BuildSomethingInteractive() {
                       <input
                         type="email"
                         required
-                        placeholder="alex@company.com"
+                        placeholder="rohan@company.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-neutral-500 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 transition-all"
@@ -163,26 +203,38 @@ export function BuildSomethingInteractive() {
                     </div>
                   </div>
 
-                  {/* Budget */}
+                  {/* Budget Slider (INR 5k - 50k) */}
                   <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
-                      Budget Tier
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {["$5k - $10k", "$10k - $25k", "$25k+"].map((tier) => (
-                        <button
-                          key={tier}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, budget: tier })}
-                          className={`py-2 px-3 rounded-lg text-xs font-mono font-bold transition-all border ${
-                            formData.budget === tier
-                              ? "bg-white text-black border-white"
-                              : "bg-white/5 border-white/10 text-neutral-400 hover:border-white/30"
-                          }`}
-                        >
-                          {tier}
-                        </button>
-                      ))}
+                    <div className="flex items-center justify-between mb-2">
+                      <label
+                        htmlFor="budget-slider"
+                        className="block text-xs font-mono uppercase tracking-wider text-neutral-400 font-semibold"
+                      >
+                        Estimated Budget (INR)
+                      </label>
+                      <span className="text-sm font-mono font-bold text-white px-3 py-1 rounded-full bg-white/10 border border-white/15">
+                        {formatRupees(formData.budget)}
+                      </span>
+                    </div>
+                    <input
+                      id="budget-slider"
+                      type="range"
+                      min={MIN_BUDGET}
+                      max={MAX_BUDGET}
+                      step={500}
+                      value={formData.budget}
+                      onChange={(e) =>
+                        setFormData({ ...formData, budget: Number(e.target.value) })
+                      }
+                      style={{
+                        background: `linear-gradient(to right, #ffffff ${budgetPercent}%, rgba(255,255,255,0.18) ${budgetPercent}%)`,
+                      }}
+                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-white"
+                    />
+                    <div className="flex justify-between text-[11px] font-mono text-neutral-400 mt-1.5">
+                      <span>₹5,000</span>
+                      <span>₹25,000</span>
+                      <span>₹50,000</span>
                     </div>
                   </div>
 
@@ -208,14 +260,13 @@ export function BuildSomethingInteractive() {
                     type="submit"
                     className="w-full py-3.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-bold bg-white text-black hover:bg-neutral-200 shadow-lg transition-all"
                   >
-                    Submit Project Brief &rarr;
+                    Send Brief on WhatsApp &rarr;
                   </motion.button>
                 </form>
               )}
             </motion.div>
           )}
         </AnimatePresence>
-
       </div>
     </motion.div>
   );
