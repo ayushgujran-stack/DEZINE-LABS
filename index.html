@@ -44,7 +44,7 @@
     </nav>
 
     <button type="button" class="mw-header__menu-btn" aria-expanded="false" data-cursor="Menu">
-      Menu ☰
+      Menu
     </button>
   </header>
 
@@ -83,40 +83,10 @@
     </div>
   </nav>
 
-  <!-- Editorial Hero Section -->
-  <section class="mw-hero" id="hero">
-    <div class="mw-hero__top eyebrow">
-      <span>Independent Studio • ©2026</span>
-      <span class="mw-hero__meta-centre">Brand Identity & Digital Production</span>
-      <span>Global Studio</span>
-    </div>
+  <!-- Surya-inspired Full-Bleed B&W Portrait Hero -->
+  <div id="react-surya-hero-root"></div>
 
-    <div class="mw-hero__headline" id="hero-headline-root">
-      <h1 class="mw-hero__line">
-        DEZINE LABS
-      </h1>
-      <div class="mw-hero__line mw-hero__line--second">
-        <span>CREATIVE</span>
-        <span class="mw-hero__line-accent">STUDIO</span>
-      </div>
-    </div>
-
-    <div class="mw-hero__bottom">
-      <p class="mw-hero__intro">
-        We design and build brand identities, web experiences, and 3D motion systems for ambitious teams worldwide.
-      </p>
-      <span class="mw-hero__scroll eyebrow">
-        ↓ Scroll to explore
-      </span>
-      <div class="mw-hero__end">
-        <a href="#work" class="mw-hero__button" data-cursor="Explore">
-          Explore Selected Work →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <main>
+  <main style="position: relative; z-index: 2; background: #111010; box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.65);">
 
 
     <!-- Helix Ribbon Hero & Client Showcase -->
@@ -296,12 +266,12 @@
 
   <!-- Entry Scripts -->
   <script type="module" src="/js/main.js"></script>
+  <script type="module" src="/js/surya-hero-mount.tsx"></script>
   <script type="module" src="/js/helix-hero-mount.tsx"></script>
   <script type="module" src="/js/hover-reveal-mount.tsx"></script>
   <script type="module" src="/js/upclose-gallery-mount.tsx"></script>
   <script type="module" src="/js/portfolio-mount.tsx"></script>
   <script type="module" src="/js/crystal-glow-mount.tsx"></script>
-  <script type="module" src="/js/hero-weight-hover-mount.tsx"></script>
   <script type="module" src="/js/estimator-mount.tsx"></script>
 </body>
 </html>

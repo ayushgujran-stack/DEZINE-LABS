@@ -8,6 +8,11 @@
    - Smooth anchor scrolling & Back to Top
    ========================================================================== */
 
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
 export function initEditorialInteractions() {
   initCustomCursor();
   initNavigation();
@@ -75,6 +80,100 @@ function initCustomCursor() {
 }
 
 /**
+ * Osmo-inspired 4-Layer GSAP ScrollTrigger Hero Parallax
+ * Reuses the global GSAP + Lenis instance from trionn-interactions.js.
+ * Layer 1 (ambient grid & orbs) moves deepest/fastest, Layer 4 (horizon) slowest.
+ */
+function initHeroParallax() {
+  const hero = document.getElementById('hero');
+  if (!hero) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: hero,
+      start: '0% 0%',
+      end: '100% 0%',
+      scrub: 0,
+    },
+  });
+
+  const layers = [
+    { layer: '1', yPercent: 32 },
+    { layer: '2', yPercent: 22 },
+    { layer: '3', yPercent: 14 },
+    { layer: '4', yPercent: 4 },
+  ];
+
+  layers.forEach((layerObj, idx) => {
+    const targets = hero.querySelectorAll(`[data-parallax-layer="${layerObj.layer}"]`);
+    if (!targets.length) return;
+    tl.to(
+      targets,
+      {
+        yPercent: layerObj.yPercent,
+        ease: 'none',
+      },
+      idx === 0 ? undefined : '<'
+    );
+  });
+
+  // Subtle ambient cursor micro-drift on the shapes inside layers 1 & 2
+  const tiltNodes = hero.querySelectorAll('[data-parallax-tilt]');
+  if (!tiltNodes.length) return;
+
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let rafId = 0;
+  let isHeroVisible = true;
+
+  const io = new IntersectionObserver((entries) => {
+    isHeroVisible = entries[entries.length - 1].isIntersecting;
+    if (isHeroVisible && !rafId) {
+      rafId = requestAnimationFrame(updateTilt);
+    }
+  });
+  io.observe(hero);
+
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    },
+    { passive: true }
+  );
+
+  const updateTilt = () => {
+    if (!isHeroVisible) {
+      rafId = 0;
+      return;
+    }
+
+    currentX += (targetX - currentX) * 0.06;
+    currentY += (targetY - currentY) * 0.06;
+
+    tiltNodes.forEach((el) => {
+      const strength = parseFloat(el.getAttribute('data-parallax-tilt') || '0');
+      const x = currentX * strength;
+      const y = currentY * strength;
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+    });
+
+    rafId = requestAnimationFrame(updateTilt);
+  };
+
+  rafId = requestAnimationFrame(updateTilt);
+
+  window.addEventListener('beforeunload', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    io.disconnect();
+  });
+}
+
+/**
  * Mobile / Curtain Menu
  */
 function initNavigation() {
@@ -87,14 +186,14 @@ function initNavigation() {
   const closeMenu = () => {
     menu.classList.remove('open');
     menuBtn.setAttribute('aria-expanded', 'false');
-    menuBtn.textContent = 'Menu ☰';
+    menuBtn.textContent = 'Menu';
     document.body.style.overflow = '';
   };
 
   const openMenu = () => {
     menu.classList.add('open');
     menuBtn.setAttribute('aria-expanded', 'true');
-    menuBtn.textContent = 'Close ✕';
+    menuBtn.textContent = 'Close';
     document.body.style.overflow = 'hidden';
   };
 

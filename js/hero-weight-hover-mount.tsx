@@ -92,7 +92,7 @@ function HeroHeadline() {
                     fromWidth={72}
                     toWidth={95}
                     hoverScale={1.1}
-                    fontSize="clamp(34px, 9.4vw, 142px)"
+                    fontSize="clamp(32px, 8.9vw, 136px)"
                     fontFamily="var(--font-sans, 'Archivo', sans-serif)"
                     lineHeight={0.88}
                     letterSpacing="-0.02em"

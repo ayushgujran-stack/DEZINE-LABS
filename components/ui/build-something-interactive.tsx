@@ -258,9 +258,10 @@ export function BuildSomethingInteractive() {
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                     type="submit"
-                    className="w-full py-3.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-bold bg-white text-black hover:bg-neutral-200 shadow-lg transition-all"
+                    className="w-full py-3.5 px-4 sm:px-6 rounded-xl font-mono text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-bold bg-white text-black hover:bg-neutral-200 shadow-lg transition-all whitespace-nowrap inline-flex items-center justify-center gap-1.5"
                   >
-                    Send Brief on WhatsApp &rarr;
+                    <span>Send Brief on WhatsApp</span>
+                    <span aria-hidden="true">&rarr;</span>
                   </motion.button>
                 </form>
               )}

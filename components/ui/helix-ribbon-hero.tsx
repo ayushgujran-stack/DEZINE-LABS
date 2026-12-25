@@ -18,8 +18,10 @@ import * as React from "react"
 export type HelixProject = {
   /** Screenshot, about 3:2. */
   src: string
-  /** Caption under the card in the closing grid. */
+  /** Label shown in the overlay bar on the card. */
   title: string
+  /** Optional website URL opened when the card is clicked. */
+  href?: string
 }
 
 export interface HelixRibbonHeroProps {
@@ -59,12 +61,12 @@ export interface HelixRibbonHeroProps {
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;600;700&display=swap"
 
 const DEFAULT_PROJECTS: HelixProject[] = [
-  { src: "/images/projects/anchan-finance.jpg", title: "Client 1" },
-  { src: "/images/projects/onyx-residence.jpg", title: "Client 2" },
-  { src: "/images/projects/arabian-sea-operations.jpg", title: "Client 3" },
-  { src: "/images/projects/swasti-business.png", title: "Client 4" },
-  { src: "/images/projects/mcp-council.png", title: "Client 5" },
-  { src: "/images/projects/survey-hub.png", title: "Client 6" },
+  { src: "/images/projects/client-01-golden-marine.jpg", title: "Client 1", href: "https://www.goldenmarinesupplies.com/" },
+  { src: "/images/projects/client-02-marhaba-suites.jpg", title: "Client 2", href: "https://marabha-suites.vercel.app" },
+  { src: "/images/projects/client-03-swasti-business.jpg", title: "Client 3", href: "https://www.swastibusiness.com/" },
+  { src: "/images/projects/client-04-anchan-finance.jpg", title: "Client 4", href: "https://www.anchanfinance.com/" },
+  { src: "/images/projects/client-05-mpc.jpg", title: "Client 5", href: "https://mangalore-productivity-council.vercel.app/" },
+  { src: "/images/projects/client-06-ultra-solutions.jpg", title: "Client 6", href: "https://ultrasolutions.vercel.app" },
 ]
 
 const DEFAULT_LINKS = [
@@ -158,16 +160,11 @@ const CSS = [
   ".hrh-hint{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
   ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
-  ".hrh-card{position:absolute;left:0;top:0;opacity:0;perspective:1100px}",
-  ".hrh-card-img{position:relative;overflow:hidden;background:#1a1918;pointer-events:none;transform-origin:left center;transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s ease;will-change:transform}",
-  ".hrh-card-img::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.08) 48%,rgba(255,255,255,.02) 60%,transparent 80%);transform:translateX(-100%);transition:opacity .35s ease}",
-  ".hrh-card:hover .hrh-card-img{animation:hrh-flag 3.2s ease-in-out infinite;box-shadow:0 12px 28px rgba(0,0,0,.45)}",
-  ".hrh-card:hover .hrh-card-img::after{opacity:1;animation:hrh-sheen 3.2s ease-in-out infinite}",
-  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}",
-  ".hrh-card:hover .hrh-card-img img{transform:scale(1.015)}",
-  ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1;pointer-events:none}",
-  "@keyframes hrh-flag{0%{transform:perspective(1100px) rotateY(calc(var(--hrh-mx,0)*3.5deg - .6deg)) rotateX(calc(var(--hrh-my,0)*-2.5deg)) skewY(0deg) scale(1.01)}25%{transform:perspective(1100px) rotateY(calc(var(--hrh-mx,0)*3.5deg + 1.2deg)) rotateX(calc(var(--hrh-my,0)*-2.5deg + .6deg)) skewY(-.4deg) scale(1.012)}50%{transform:perspective(1100px) rotateY(calc(var(--hrh-mx,0)*3.5deg - 1deg)) rotateX(calc(var(--hrh-my,0)*-2.5deg - .4deg)) skewY(.35deg) scale(1.01)}75%{transform:perspective(1100px) rotateY(calc(var(--hrh-mx,0)*3.5deg + .8deg)) rotateX(calc(var(--hrh-my,0)*-2.5deg + .3deg)) skewY(-.25deg) scale(1.012)}100%{transform:perspective(1100px) rotateY(calc(var(--hrh-mx,0)*3.5deg - .6deg)) rotateX(calc(var(--hrh-my,0)*-2.5deg)) skewY(0deg) scale(1.01)}}",
-  "@keyframes hrh-sheen{0%{transform:translateX(-100%)}50%{transform:translateX(100%)}100%{transform:translateX(-100%)}}",
+  ".hrh-card{position:absolute;left:0;top:0;opacity:0;display:block;color:inherit;text-decoration:none}",
+  ".hrh-card-img{position:relative;overflow:hidden;background:#1a1918}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
+  ".hrh-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1vw,14px) clamp(12px,1.2vw,18px);background:rgba(10,10,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:clamp(15px,1.35vw,22px);font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1;color:#f7f3ee;pointer-events:none}",
+  ".hrh-cap-arrow{font-size:.9em;opacity:.82}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
@@ -195,7 +192,7 @@ export default function HelixRibbonHero({
   showNav = true,
   topOffset = 72,
   count = "( 6 projects )",
-  bio = "Ayush is the founder of DEZINE LABS, making interfaces, identities and motion for Client 1, Client 2 and Client 3.",
+  bio = "Ayush is the founder of DEZINE LABS, making interfaces, identities and motion for Client\u00A01, Client\u00A02 and Client\u00A03.",
   scrollHint = "Scroll down",
   background = "#111010",
   foreground = "#edeae4",
@@ -340,16 +337,10 @@ export default function HelixRibbonHero({
       port.style.height = px(capH / s)
       port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
       port.dataset.y = String(topY / s)
-      // the count sits on the second line's baseline, left of it (under it on phones)
-      const ch = countEl.offsetHeight
+      // the count sits cleanly under the second line so it never collides with condensed letters
       const baseline2 = topY + capH * 2 + lg * f
-      if (mobile) {
-        countEl.style.left = px(W / 2 + left)
-        countEl.style.top = px(H / 2 + baseline2 + 22)
-      } else {
-        countEl.style.left = px(W / 2 + left)
-        countEl.style.top = px(H / 2 + baseline2 - ch)
-      }
+      countEl.style.left = px(W / 2 + left + o2 * f)
+      countEl.style.top = px(H / 2 + baseline2 + (mobile ? 18 : 22))
 
       // grid
       const cols = mobile ? 2 : 3
@@ -360,7 +351,7 @@ export default function HelixRibbonHero({
       L.cols = cols
       L.tw = (W - 2 * g - (cols - 1) * gx) / cols
       L.th = L.tw / 1.5
-      const capRow = 22
+      const capRow = 0
       const rows = Math.ceil(tiles.length / cols)
       L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
       L.top = navH + (mobile ? 12 : g * 0.6)
@@ -370,6 +361,7 @@ export default function HelixRibbonHero({
         img.style.width = px(L.tw)
         img.style.height = px(L.th)
         c.style.width = px(L.tw)
+        c.style.height = px(L.th)
       })
       draw(true)
     }
@@ -483,6 +475,7 @@ export default function HelixRibbonHero({
         img.style.width = px(w)
         img.style.height = px(h)
         el.style.width = px(w)
+        el.style.height = px(h)
         el.style.opacity = String(Math.min(1, t * 3))
         img.style.filter = k > 0.01 ? "blur(" + (k * 7).toFixed(2) + "px)" : ""
         el.style.transform = "translate(" + px(x) + "," + px(y) + ") perspective(" + px(L.persp) + ") rotateX(" + (k * 16).toFixed(2) + "deg)"
@@ -589,12 +582,12 @@ export default function HelixRibbonHero({
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
         <div ref={viewRef} className="hrh-view">
           <div className="hrh-scene">
-            <h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
+            <h2 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
               <span data-lead="" style={{ display: "inline-block" }}>
                 {letters(firstWord + " ", 0.08)}
               </span>
               {letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
-            </h1>
+            </h2>
             <div ref={portRef} className="hrh-port">
               <img src={portrait} alt={portraitAlt} width={480} height={600} style={{ maxWidth: "none" }} draggable={false} />
             </div>
@@ -621,32 +614,23 @@ export default function HelixRibbonHero({
 
         <div ref={gridRef} className="hrh-grid">
           {tiles.map((pr, i) => (
-            <div
+            <a
               key={i}
               className="hrh-card"
-              data-cursor="View"
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                const mx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
-                const my = ((e.clientY - rect.top) / rect.height - 0.5) * 2
-                e.currentTarget.style.setProperty("--hrh-mx", mx.toFixed(3))
-                e.currentTarget.style.setProperty("--hrh-my", my.toFixed(3))
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.removeProperty("--hrh-mx")
-                e.currentTarget.style.removeProperty("--hrh-my")
-              }}
+              href={pr.href || "#"}
+              target={pr.href ? "_blank" : undefined}
+              rel={pr.href ? "noopener noreferrer" : undefined}
+              data-cursor={pr.href ? "Visit" : "View"}
+              aria-label={pr.href ? `${pr.title} — visit website` : pr.title}
             >
               <div className="hrh-card-img">
                 <img src={pr.src} alt={pr.title} width={720} height={480} style={{ maxWidth: "none" }} loading="lazy" draggable={false} />
               </div>
               <div className="hrh-cap" style={{ opacity: 0 }}>
                 <span>{pr.title}</span>
-                <span>
-                  {i + 1}/{tiles.length}
-                </span>
+                {pr.href && <span className="hrh-cap-arrow" aria-hidden="true">↗</span>}
               </div>
-            </div>
+            </a>
           ))}
         </div>
 

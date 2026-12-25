@@ -69,9 +69,9 @@ export function TheJourneySection() {
 
         {/* Center "The Journey" headline in serif italics with mix-blend-exclusion */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center text-center px-4 mix-blend-exclusion text-white z-10">
-          <h1 className="font-serif text-5xl sm:text-7xl md:text-9xl tracking-tight">
+          <h2 className="font-serif text-5xl sm:text-7xl md:text-9xl tracking-tight">
             <span className="italic">The Journey</span>
-          </h1>
+          </h2>
         </div>
       </div>
     </div>

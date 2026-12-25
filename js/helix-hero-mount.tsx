@@ -5,28 +5,34 @@ import "../styles/tailwind.css";
 
 const CLIENT_PROJECTS: HelixProject[] = [
   {
-    src: "/images/projects/anchan-finance.jpg",
+    src: "/images/projects/client-01-golden-marine.jpg",
     title: "Client 1",
+    href: "https://www.goldenmarinesupplies.com/",
   },
   {
-    src: "/images/projects/onyx-residence.jpg",
+    src: "/images/projects/client-02-marhaba-suites.jpg",
     title: "Client 2",
+    href: "https://marabha-suites.vercel.app",
   },
   {
-    src: "/images/projects/arabian-sea-operations.jpg",
+    src: "/images/projects/client-03-swasti-business.jpg",
     title: "Client 3",
+    href: "https://www.swastibusiness.com/",
   },
   {
-    src: "/images/projects/swasti-business.png",
+    src: "/images/projects/client-04-anchan-finance.jpg",
     title: "Client 4",
+    href: "https://www.anchanfinance.com/",
   },
   {
-    src: "/images/projects/mcp-council.png",
+    src: "/images/projects/client-05-mpc.jpg",
     title: "Client 5",
+    href: "https://mangalore-productivity-council.vercel.app/",
   },
   {
-    src: "/images/projects/survey-hub.png",
+    src: "/images/projects/client-06-ultra-solutions.jpg",
     title: "Client 6",
+    href: "https://ultrasolutions.vercel.app",
   },
 ];
 
@@ -41,7 +47,7 @@ function HelixHeroSection() {
       portraitAlt="Portrait of Ayush"
       projects={CLIENT_PROJECTS}
       count={`( ${CLIENT_PROJECTS.length} projects )`}
-      bio="Ayush is the founder of DEZINE LABS, making interfaces, identities and motion for Client 1, Client 2 and Client 3."
+      bio={"Ayush is the founder of DEZINE LABS, making interfaces, identities and motion for Client\u00A01, Client\u00A02 and Client\u00A03."}
       scrollHint="Scroll down"
       background="#111010"
       foreground="#edeae4"
