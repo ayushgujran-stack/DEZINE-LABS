@@ -47,7 +47,7 @@ function HelixHeroSection() {
       portraitAlt="Portrait of Ayush"
       projects={CLIENT_PROJECTS}
       count={`( ${CLIENT_PROJECTS.length} projects )`}
-      bio={"Ayush is the founder of DEZINE LABS, making interfaces, identities and motion for Client\u00A01, Client\u00A02 and Client\u00A03."}
+      bio="DEZINE LABS exists to experiment — turning bold ideas into interactive websites, brand identities, and digital craft that refuses to blend in."
       scrollHint="Scroll down"
       background="#111010"
       foreground="#edeae4"
