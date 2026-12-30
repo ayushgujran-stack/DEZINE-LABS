@@ -127,9 +127,10 @@ const createClothMaterial = () => {
       void main() {
         vec4 color = texture2D(map, vUv);
         
-        // Simple blur approximation
+        // Simple blur approximation (safe guard against zero/tiny VideoTexture sizes on Safari)
         if (blurAmount > 0.0) {
-          vec2 texelSize = 1.0 / vec2(textureSize(map, 0));
+          vec2 texSize = max(vec2(textureSize(map, 0)), vec2(64.0));
+          vec2 texelSize = 1.0 / texSize;
           vec4 blurred = vec4(0.0);
           float total = 0.0;
           
@@ -162,33 +163,70 @@ function useHybridTextures(images: Array<{ src: string; alt?: string; type?: 'im
 		const createdTextures: THREE.Texture[] = [];
 		const loader = new THREE.TextureLoader();
 
+		// Mount hidden videos into the DOM so Safari WebKit actively decodes frames
+		const hiddenContainer = document.createElement('div');
+		hiddenContainer.setAttribute('aria-hidden', 'true');
+		hiddenContainer.style.cssText =
+			'position:fixed;width:1px;height:1px;opacity:0.001;overflow:hidden;pointer-events:none;bottom:0;right:0;z-index:-1;';
+		document.body.appendChild(hiddenContainer);
+
+		const tryPlayAll = () => {
+			videoElements.forEach((v) => {
+				if (v.paused) {
+					const p = v.play();
+					if (p && typeof p.catch === 'function') p.catch(() => {});
+				}
+			});
+		};
+
 		const list = images.map((img) => {
 			const isVideo = img.type === 'video' || /\.(mp4|webm|mov)$/i.test(img.src);
 			if (isVideo) {
 				const video = document.createElement('video');
 				video.src = img.src;
-				video.crossOrigin = 'anonymous';
+				// Only set crossOrigin for external URLs — avoids Safari same-origin CORS issues
+				if (/^https?:\/\//i.test(img.src) && !img.src.startsWith(window.location.origin)) {
+					video.crossOrigin = 'anonymous';
+				}
 				video.loop = true;
 				video.muted = true;
+				video.defaultMuted = true;
 				video.playsInline = true;
 				video.autoplay = true;
+				video.preload = 'auto';
+				video.setAttribute('muted', '');
+				video.setAttribute('playsinline', '');
 				video.setAttribute('webkit-playsinline', 'webkit-playsinline');
-				
-				video.addEventListener('loadeddata', () => {
-					video.play().catch(() => {});
-				});
-				video.play().catch(() => {});
-				videoElements.push(video);
+				video.setAttribute('autoplay', '');
+				video.setAttribute('loop', '');
+				video.style.cssText = 'width:1px;height:1px;object-fit:cover;';
 
 				const vTexture = new THREE.VideoTexture(video);
 				vTexture.minFilter = THREE.LinearFilter;
 				vTexture.magFilter = THREE.LinearFilter;
 				vTexture.generateMipmaps = false;
 				vTexture.format = THREE.RGBAFormat;
+				vTexture.colorSpace = THREE.SRGBColorSpace;
+
+				const startPlayback = () => {
+					video.play().catch(() => {});
+					vTexture.needsUpdate = true;
+				};
+
+				video.addEventListener('loadedmetadata', startPlayback);
+				video.addEventListener('loadeddata', startPlayback);
+				video.addEventListener('canplay', startPlayback);
+
+				hiddenContainer.appendChild(video);
+				video.load();
+				video.play().catch(() => {});
+
+				videoElements.push(video);
 				createdTextures.push(vTexture);
 				return vTexture;
 			} else {
 				const tex = loader.load(img.src);
+				tex.colorSpace = THREE.SRGBColorSpace;
 				createdTextures.push(tex);
 				return tex;
 			}
@@ -196,12 +234,23 @@ function useHybridTextures(images: Array<{ src: string; alt?: string; type?: 'im
 
 		setTextures(list);
 
+		// Retry playback on first user gesture (Safari autoplay policy fallback)
+		window.addEventListener('pointerdown', tryPlayAll, { passive: true });
+		window.addEventListener('touchstart', tryPlayAll, { passive: true });
+		window.addEventListener('click', tryPlayAll, { passive: true });
+		window.addEventListener('scroll', tryPlayAll, { passive: true });
+
 		return () => {
+			window.removeEventListener('pointerdown', tryPlayAll);
+			window.removeEventListener('touchstart', tryPlayAll);
+			window.removeEventListener('click', tryPlayAll);
+			window.removeEventListener('scroll', tryPlayAll);
 			videoElements.forEach((v) => {
 				v.pause();
 				v.removeAttribute('src');
 				v.load();
 			});
+			hiddenContainer.remove();
 			createdTextures.forEach((t) => t.dispose());
 		};
 	}, [images]);
@@ -430,6 +479,16 @@ function GalleryScene({
 			if (material && material.uniforms) {
 				material.uniforms.time.value = time;
 				material.uniforms.scrollForce.value = scrollVelocity;
+			}
+		});
+
+		// Ensure Safari WebGL refreshes active VideoTexture frames every render tick
+		textures.forEach((tex) => {
+			if (tex instanceof THREE.VideoTexture) {
+				const vid = tex.image as HTMLVideoElement | undefined;
+				if (vid && vid.readyState >= vid.HAVE_CURRENT_DATA) {
+					tex.needsUpdate = true;
+				}
 			}
 		});
 

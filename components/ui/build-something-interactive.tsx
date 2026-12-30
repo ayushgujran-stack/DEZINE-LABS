@@ -7,11 +7,11 @@ import { motion, AnimatePresence } from "framer-motion";
 const WHATSAPP_NUMBER = "916360477416";
 const WHATSAPP_DISPLAY = "+91 63604 77416";
 
-const MIN_BUDGET = 5000;
-const MAX_BUDGET = 50000;
+const MIN_BUDGET = 10000;
+const MAX_BUDGET = 100000;
 
 function formatRupees(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return `₹${amount.toLocaleString("en-IN")}${amount >= MAX_BUDGET ? "+" : ""}`;
 }
 
 export function BuildSomethingInteractive() {
@@ -203,7 +203,7 @@ export function BuildSomethingInteractive() {
                     </div>
                   </div>
 
-                  {/* Budget Slider (INR 5k - 50k) */}
+                  {/* Budget Slider (INR 10k - 1L+) */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label
@@ -221,7 +221,7 @@ export function BuildSomethingInteractive() {
                       type="range"
                       min={MIN_BUDGET}
                       max={MAX_BUDGET}
-                      step={500}
+                      step={1000}
                       value={formData.budget}
                       onChange={(e) =>
                         setFormData({ ...formData, budget: Number(e.target.value) })
@@ -232,9 +232,9 @@ export function BuildSomethingInteractive() {
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-white"
                     />
                     <div className="flex justify-between text-[11px] font-mono text-neutral-400 mt-1.5">
-                      <span>₹5,000</span>
-                      <span>₹25,000</span>
+                      <span>₹10,000</span>
                       <span>₹50,000</span>
+                      <span>₹1,00,000+</span>
                     </div>
                   </div>
 
