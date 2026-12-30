@@ -163,11 +163,11 @@ function useHybridTextures(images: Array<{ src: string; alt?: string; type?: 'im
 		const createdTextures: THREE.Texture[] = [];
 		const loader = new THREE.TextureLoader();
 
-		// Mount hidden videos into the DOM so Safari WebKit actively decodes frames
+		// Mount hidden videos inside the DOM without z-index: -1 so Safari WebKit actively decodes frames
 		const hiddenContainer = document.createElement('div');
 		hiddenContainer.setAttribute('aria-hidden', 'true');
 		hiddenContainer.style.cssText =
-			'position:fixed;width:1px;height:1px;opacity:0.001;overflow:hidden;pointer-events:none;bottom:0;right:0;z-index:-1;';
+			'position:fixed;width:2px;height:2px;opacity:0.01;overflow:hidden;pointer-events:none;left:0;top:0;';
 		document.body.appendChild(hiddenContainer);
 
 		const tryPlayAll = () => {
@@ -206,7 +206,6 @@ function useHybridTextures(images: Array<{ src: string; alt?: string; type?: 'im
 				vTexture.magFilter = THREE.LinearFilter;
 				vTexture.generateMipmaps = false;
 				vTexture.format = THREE.RGBAFormat;
-				vTexture.colorSpace = THREE.SRGBColorSpace;
 
 				const startPlayback = () => {
 					video.play().catch(() => {});
@@ -226,7 +225,6 @@ function useHybridTextures(images: Array<{ src: string; alt?: string; type?: 'im
 				return vTexture;
 			} else {
 				const tex = loader.load(img.src);
-				tex.colorSpace = THREE.SRGBColorSpace;
 				createdTextures.push(tex);
 				return tex;
 			}
