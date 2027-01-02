@@ -235,7 +235,7 @@ export default function DitherReveal(props: DitherRevealProps) {
     window.addEventListener("mousemove", onMove, { passive: true });
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas!.width = Math.max(1, Math.floor(container!.clientWidth * dpr));
       canvas!.height = Math.max(1, Math.floor(container!.clientHeight * dpr));
       gl!.viewport(0, 0, canvas!.width, canvas!.height);
@@ -255,7 +255,7 @@ export default function DitherReveal(props: DitherRevealProps) {
     function render() {
       raf = requestAnimationFrame(render);
       const L = liveRef.current;
-      if (!inViewRef.current) return;
+      if (!inViewRef.current || document.hidden) return;
 
       const now = performance.now();
       mouse.active += (mouse.target - mouse.active) * 0.08;

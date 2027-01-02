@@ -18,9 +18,10 @@ if (rootEl) {
     <React.StrictMode>
       <SuryaHero
         headline="DEZINE LABS"
-        portrait="/images/ayush-silhouette.jpg"
-        portraitAlt="Solid black silhouette sketch of Ayush"
+        zMark="/images/dezine-z-mark.png"
+        zMarkAlt="DEZINE LABS stylized cyan Z"
         projects={CLIENT_PROJECTS}
+        furColor="#1B1D22"
         accent="#7fa8ff"
       />
     </React.StrictMode>,

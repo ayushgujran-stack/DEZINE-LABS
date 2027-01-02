@@ -682,6 +682,8 @@ export default function InfiniteGallery({
 	onSelect,
 }: InfiniteGalleryProps) {
 	const [webglSupported, setWebglSupported] = useState(true);
+	const [inView, setInView] = useState(true);
+	const containerRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		// Check WebGL support
@@ -697,6 +699,17 @@ export default function InfiniteGallery({
 		}
 	}, []);
 
+	useEffect(() => {
+		const el = containerRef.current;
+		if (!el || typeof IntersectionObserver === 'undefined') return;
+		const io = new IntersectionObserver(
+			([entry]) => setInView(entry.isIntersecting),
+			{ rootMargin: '220px' },
+		);
+		io.observe(el);
+		return () => io.disconnect();
+	}, [webglSupported]);
+
 	if (!webglSupported) {
 		return (
 			<div className={className} style={style}>
@@ -706,10 +719,12 @@ export default function InfiniteGallery({
 	}
 
 	return (
-		<div className={className} style={{ touchAction: "pan-y", ...style }}>
+		<div ref={containerRef} className={className} style={{ touchAction: "pan-y", ...style }}>
 			<Canvas
+				frameloop={inView ? "always" : "demand"}
+				dpr={[1, 1.75]}
 				camera={{ position: [0, 0, 0], fov: 55 }}
-				gl={{ antialias: true, alpha: true }}
+				gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
 				style={{
 					touchAction: "pan-y",
 					pointerEvents: onSelect ? "auto" : "none",

@@ -21,6 +21,13 @@ export function initTrionnInteractions() {
   // Keep ScrollTrigger in sync with Lenis
   lenis.on('scroll', ScrollTrigger.update);
 
+  const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  const isReload = navEntry && navEntry.type === 'reload';
+  if (!window.location.hash || isReload) {
+    lenis.scrollTo(0, { immediate: true });
+    window.scrollTo(0, 0);
+  }
+
   gsap.ticker.add((time) => {
     lenis.raf(time * 1000);
   });

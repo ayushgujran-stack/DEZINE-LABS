@@ -20,9 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize Form Handler
   new FormHandlerModule();
 
-  // Initialize Custom Circular Cursor Logic
-  initCustomCursor();
-
   // Initialize Scroll Action Indicator Pill Button
   initScrollIndicator();
 
@@ -31,19 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize Editorial / Mike Wilcock inspired interactions
   initEditorialInteractions();
-
-  // Smooth scroll anchors
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      const targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      const targetEl = document.querySelector(targetId);
-      if (targetEl) {
-        e.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
 });
 
 /**

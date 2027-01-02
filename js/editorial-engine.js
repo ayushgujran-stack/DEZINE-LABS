@@ -30,40 +30,54 @@ function initCustomCursor() {
   const ring = document.querySelector('.cursor-ring');
   const ringText = ring ? ring.querySelector('span') : null;
   if (!dot || !ring) return;
+  if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   let mouseX = -100;
   let mouseY = -100;
   let ringX = -100;
   let ringY = -100;
-  let activeCursorText = '';
+  let rafId = 0;
 
-  window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
+  const renderCursor = () => {
+    const dx = mouseX - ringX;
+    const dy = mouseY - ringY;
+    ringX += dx * 0.18;
+    ringY += dy * 0.18;
 
-    dot.style.left = `${mouseX}px`;
-    dot.style.top = `${mouseY}px`;
-  });
+    ring.style.setProperty('--cx', `${ringX.toFixed(1)}px`);
+    ring.style.setProperty('--cy', `${ringY.toFixed(1)}px`);
 
-  function renderCursor() {
-    ringX += (mouseX - ringX) * 0.18;
-    ringY += (mouseY - ringY) * 0.18;
+    if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(renderCursor);
+  };
 
-    ring.style.left = `${ringX}px`;
-    ring.style.top = `${ringY}px`;
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
 
-    requestAnimationFrame(renderCursor);
-  }
-  requestAnimationFrame(renderCursor);
+      dot.style.setProperty('--cx', `${mouseX}px`);
+      dot.style.setProperty('--cy', `${mouseY}px`);
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderCursor);
+      }
+    },
+    { passive: true }
+  );
 
   // Attach hover triggers with cursor cues (delegated for dynamic elements)
   document.addEventListener('mouseover', (e) => {
     const target = e.target && e.target.closest ? e.target.closest('[data-cursor]') : null;
     if (target) {
-      activeCursorText = target.getAttribute('data-cursor') || 'View';
-      if (ringText) ringText.textContent = activeCursorText;
+      const cue = target.getAttribute('data-cursor') || 'View';
+      if (ringText && ringText.textContent !== cue) ringText.textContent = cue;
       ring.classList.add('active');
-      dot.style.transform = 'translate(-50%, -50%) scale(0.2)';
+      dot.style.setProperty('--cs', '0.2');
     }
   });
 
@@ -73,7 +87,7 @@ function initCustomCursor() {
       const related = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-cursor]') : null;
       if (!related) {
         ring.classList.remove('active');
-        dot.style.transform = 'translate(-50%, -50%) scale(1)';
+        dot.style.setProperty('--cs', '1');
       }
     }
   });
@@ -296,31 +310,33 @@ function initStatementScrollReveal() {
   const words = document.querySelectorAll('.mw-statement__word');
   if (!statement || !words.length) return;
 
-  const handleScroll = () => {
+  let lastWordsToLight = -2;
+  let rafId = 0;
+
+  const update = () => {
+    rafId = 0;
     const rect = statement.getBoundingClientRect();
     const windowH = window.innerHeight;
-    
-    // Calculate how far into the statement we've scrolled (0 -> 1)
+
     const start = windowH * 0.8;
     const end = -rect.height * 0.3;
-    const current = start - rect.top;
-    const total = start - end;
-    const progress = Math.max(0, Math.min(1, current / total));
+    const progress = Math.max(0, Math.min(1, (start - rect.top) / (start - end)));
+    const wordsToLight = Math.floor(progress * words.length * 1.3);
 
-    const totalWords = words.length;
-    const wordsToLight = Math.floor(progress * totalWords * 1.3);
+    if (wordsToLight === lastWordsToLight) return;
+    lastWordsToLight = wordsToLight;
 
-    words.forEach((w, index) => {
-      if (index <= wordsToLight) {
-        w.classList.add('lit');
-      } else {
-        w.classList.remove('lit');
-      }
-    });
+    for (let i = 0; i < words.length; i++) {
+      words[i].classList.toggle('lit', i <= wordsToLight);
+    }
+  };
+
+  const handleScroll = () => {
+    if (!rafId) rafId = requestAnimationFrame(update);
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  update();
 }
 
 /**

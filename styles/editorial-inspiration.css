@@ -142,9 +142,9 @@ button {
   position: fixed;
   top: 0;
   left: 0;
-  transform: translate(-50%, -50%);
+  transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0) translate(-50%, -50%) scale(var(--cs, 1));
   z-index: 99999;
-  will-change: transform, left, top;
+  will-change: transform;
 }
 
 .cursor-dot {
@@ -152,10 +152,11 @@ button {
   height: 6px;
   background: var(--color-accent);
   border-radius: 50%;
-  transition: transform 0.2s var(--ease-out);
+  transition: transform 0.16s var(--ease-out);
 }
 
 .cursor-ring {
+  --cs: 0.6;
   width: 88px;
   height: 88px;
   border: 1px solid rgba(237, 234, 228, 0.4);
@@ -169,13 +170,12 @@ button {
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out), background 0.25s, border-color 0.25s;
+  transition: opacity 0.3s var(--ease-out), background 0.25s, border-color 0.25s;
 }
 
 .cursor-ring.active {
+  --cs: 1;
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
   background: var(--color-accent);
   border-color: var(--color-accent);
 }
@@ -1018,16 +1018,168 @@ button {
    SERVICE TILES (4-column grid with bottom-up fill hover)
    ========================================================================== */
 .mw-services {
-  padding: clamp(80px, 12vh, 150px) var(--spacing-gutter);
+  padding: clamp(72px, 11vh, 136px) var(--spacing-gutter) clamp(40px, 6vh, 72px);
 }
 
 .mw-services__head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 36px;
-  border-bottom: 1px solid var(--color-hairline);
-  padding-bottom: 18px;
+  margin-bottom: 28px;
+}
+
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #edeae4;
+  border: 2px solid #111010;
+  box-shadow: 0 0 0 3px rgba(127, 168, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), background 0.2s;
+}
+
+.studio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #7fa8ff;
+}
+
+.studio-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #edeae4;
+  border: 2px solid #111010;
+  box-shadow: 0 0 0 3px rgba(127, 168, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), background 0.2s;
+}
+
+.studio-range::-moz-range-thumb:hover {
+  transform: scale(1.18);
+  background: #7fa8ff;
+}
+
+/* ==========================================================================
+   VIVIAN ROSENTHAL-INSPIRED CURTAIN FILL + DUAL-SCALE TEXT ROLL BUTTONS
+   ========================================================================== */
+.vr-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color 0.42s cubic-bezier(0.6, 0, 0.2, 1),
+    color 0.42s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.vr-btn--primary {
+  background: #edeae4;
+  color: #111010;
+  border-color: #edeae4;
+}
+
+.vr-btn--outline {
+  background: transparent;
+  color: #edeae4;
+  border-color: rgba(237, 234, 228, 0.28);
+}
+
+.vr-btn--lg {
+  padding: 18px 36px;
+  font-size: 12.5px;
+}
+
+.vr-btn__fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0%;
+  transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.vr-btn--primary .vr-btn__fill {
+  background: #7fa8ff;
+}
+
+.vr-btn--outline .vr-btn__fill {
+  background: #edeae4;
+}
+
+.vr-btn:hover .vr-btn__fill {
+  transform: scaleY(1);
+  transform-origin: 50% 100%;
+}
+
+.vr-btn--primary:hover {
+  border-color: #7fa8ff;
+  color: #111010;
+}
+
+.vr-btn--outline:hover {
+  border-color: #edeae4;
+  color: #111010;
+}
+
+.vr-btn__roll {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
+  line-height: 1.25em;
+}
+
+.vr-btn__roll-track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 0.42s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.vr-btn:hover .vr-btn__roll-track {
+  transform: translateY(-50%);
+}
+
+.vr-btn__line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  height: 1.25em;
+  transform-origin: center;
+  transition: transform 0.42s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.vr-btn__line--out {
+  transform: scale(1);
+}
+
+.vr-btn__line--in {
+  transform: scale(1.12);
+}
+
+.vr-btn:hover .vr-btn__line--out {
+  transform: scale(0.88);
+}
+
+.vr-btn:hover .vr-btn__line--in {
+  transform: scale(1);
 }
 
 .mw-services__grid {
@@ -1176,38 +1328,125 @@ button {
    EDITORIAL FOOTER (With giant kinetic "LET'S TALK" / "START A PROJECT")
    ========================================================================== */
 .mw-footer {
-  border-top: 1px solid var(--color-hairline);
-  padding: clamp(80px, 14vh, 160px) var(--spacing-gutter) 36px;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(540px, 76svh, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
   margin-top: 40px;
-  background: #090808;
+  background: #e2a8ae;
+}
+
+#react-footer-meadow-root {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+.mw-footer__scrim-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(17, 16, 16, 0.18), rgba(17, 16, 16, 0));
+}
+
+.mw-footer__scrim-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(150px, 28%, 220px);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(9, 8, 8, 0.88) 0%,
+    rgba(9, 8, 8, 0.56) 48%,
+    rgba(9, 8, 8, 0) 100%
+  );
+}
+
+.mw-footer__content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(56px, 9vh, 108px) var(--spacing-gutter) 32px;
+  pointer-events: none;
+}
+
+.mw-footer__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .mw-footer__label {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  color: #1a1618;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 14px rgba(255, 232, 214, 0.65);
 }
 
 .mw-footer__big {
-  font-size: clamp(54px, 14vw, 220px);
+  font-size: clamp(54px, 13.5vw, 210px);
   text-transform: uppercase;
   white-space: nowrap;
-  line-height: 0.86;
-  display: block;
-  overflow: hidden;
-  letter-spacing: -0.02em;
+  line-height: 0.88;
+  display: inline-block;
+  overflow: visible;
+  letter-spacing: -0.025em;
   font-variation-settings: var(--fvs-display);
-  color: var(--color-text);
-  transition: color 0.4s ease;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(255, 255, 255, 0.32);
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.34);
+  -webkit-text-stroke: 1.6px rgba(255, 255, 255, 0.8);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 8px 24px rgba(32, 14, 18, 0.22))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
+  text-shadow: none;
+  transition:
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-fill-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-stroke-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .mw-footer__big:hover {
-  color: var(--color-accent);
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #0b0b0d;
+  -webkit-text-fill-color: #0b0b0d;
+  -webkit-text-stroke-color: rgba(11, 11, 13, 0.95);
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.2));
+  transform: translateX(8px);
 }
 
 .mw-footer__row {
   margin-top: 56px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-hairline);
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1217,11 +1456,16 @@ button {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-label);
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.mw-footer__copy {
+  color: #f3f1ed;
 }
 
 .mw-footer__email {
-  color: var(--color-text);
+  color: #ffffff;
   font-size: 14px;
 }
 
@@ -1230,13 +1474,24 @@ button {
   gap: 24px;
 }
 
+.mw-footer__socials a {
+  color: #ffffff;
+  pointer-events: auto;
+  transition: color 0.25s ease;
+}
+
+.mw-footer__socials a:hover {
+  color: #ffcb8c;
+}
+
 .mw-footer__top-btn {
-  color: var(--color-label);
-  transition: color 0.25s;
+  color: #ffffff;
+  pointer-events: auto;
+  transition: color 0.25s ease;
 }
 
 .mw-footer__top-btn:hover {
-  color: var(--color-accent);
+  color: #ffcb8c;
 }
 
 /* ==========================================================================
@@ -1322,6 +1577,12 @@ button {
   .mw-hero__line--second {
     font-size: clamp(24px, 9.6vw, 42px);
     justify-content: flex-start;
+  }
+  .mw-footer {
+    min-height: clamp(500px, 78svh, 660px);
+  }
+  .mw-footer__scrim-bottom {
+    height: 240px;
   }
   .mw-footer__row {
     flex-direction: column;

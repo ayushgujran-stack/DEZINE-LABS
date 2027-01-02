@@ -20,6 +20,19 @@
   <link rel="stylesheet" href="/styles/main.css" />
   <link rel="stylesheet" href="/styles/components.css" />
   <link rel="stylesheet" href="/styles/editorial-inspiration.css" />
+  <script>
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    (function () {
+      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      var isReload = nav && nav.type === "reload";
+      if (isReload && window.location.hash) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      if (!window.location.hash || isReload) {
+        window.scrollTo(0, 0);
+      }
+    })();
+  </script>
 </head>
 <body>
 
@@ -156,109 +169,51 @@
       </div>
     </section>
 
-    <!-- What We Do: Interactive Service Tiles -->
+    <!-- What We Do: Full-Bleed Architectural Services Accordion -->
     <section class="mw-services" id="services">
       <div class="mw-services__head eyebrow">
         <h2>Services & Capabilities</h2>
         <a href="#contact" style="color: var(--color-accent);" data-cursor="Inquire">Start a Project →</a>
       </div>
 
-      <div class="mw-services__grid">
-        
-        <div class="mw-services__tile" data-cursor="Brand">
-          <div class="mw-services__fill"></div>
-          <div class="mw-services__tile-content">
-            <div class="mw-services__tile-header">
-              <span>01</span>
-              <span class="mw-services__tile-arrow">→</span>
-            </div>
-            <div>
-              <h3 class="mw-services__tile-title">Brand Identity</h3>
-              <p class="mw-services__tile-desc">
-                Comprehensive visual systems, typography guidelines, art direction, and iconic identity architecture.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mw-services__tile" data-cursor="Motion">
-          <div class="mw-services__fill"></div>
-          <div class="mw-services__tile-content">
-            <div class="mw-services__tile-header">
-              <span>02</span>
-              <span class="mw-services__tile-arrow">→</span>
-            </div>
-            <div>
-              <h3 class="mw-services__tile-title">3D Motion & VFX</h3>
-              <p class="mw-services__tile-desc">
-                Kinetic motion graphics, high-fidelity spatial animation reels, and Cinema 4D simulation assets.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mw-services__tile" data-cursor="Code">
-          <div class="mw-services__fill"></div>
-          <div class="mw-services__tile-content">
-            <div class="mw-services__tile-header">
-              <span>03</span>
-              <span class="mw-services__tile-arrow">→</span>
-            </div>
-            <div>
-              <h3 class="mw-services__tile-title">Web Experiences</h3>
-              <p class="mw-services__tile-desc">
-                Cinematic scroll-driven sites, interactive WebGL shaders, Next.js / Vite high-performance web apps.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mw-services__tile" data-cursor="Commerce">
-          <div class="mw-services__fill"></div>
-          <div class="mw-services__tile-content">
-            <div class="mw-services__tile-header">
-              <span>04</span>
-              <span class="mw-services__tile-arrow">→</span>
-            </div>
-            <div>
-              <h3 class="mw-services__tile-title">Headless Commerce</h3>
-              <p class="mw-services__tile-desc">
-                Custom Shopify architectures, bespoke checkout journeys, and 3D product customization engines.
-              </p>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      <div id="react-services-root"></div>
     </section>
 
-    <!-- Build Your Project Scope Section -->
-    <section id="estimator" class="page-section" style="padding-top: 4rem; padding-bottom: 4rem; overflow: hidden; position: relative;">
+    <!-- Start a Brief: Full-Width Editorial Studio Terminal -->
+    <section id="estimator" class="page-section" style="padding-top: 2rem; padding-bottom: 5rem; overflow: hidden; position: relative;">
       <div id="contact" style="position: absolute; top: 0; left: 0; pointer-events: none;"></div>
       <div id="react-estimator-root"></div>
     </section>
 
     <!-- Editorial Callout Band (Mike Wilcock Big Footer Callout) -->
     <section class="mw-footer">
-      <div class="mw-footer__label eyebrow">Got an ambitious vision?</div>
-      <a href="#contact" class="mw-footer__big" data-cursor="Let's build">
-        LET'S TALK →
-      </a>
+      <div id="react-footer-meadow-root" aria-hidden="true"></div>
+      <div class="mw-footer__scrim-top" aria-hidden="true"></div>
+      <div class="mw-footer__scrim-bottom" aria-hidden="true"></div>
 
-      <div class="mw-footer__row">
-        <div class="mw-footer__socials">
-          <a href="https://www.linkedin.com/in/ayush-poojary-7237362b9" target="_blank" rel="noopener noreferrer" data-cursor="LinkedIn">LinkedIn</a>
-          <a href="https://www.instagram.com/dezine.labs?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" data-cursor="Instagram">Instagram</a>
-          <a href="https://www.fiverr.com/ayush_poojary" target="_blank" rel="noopener noreferrer" data-cursor="Fiverr">Fiverr</a>
+      <div class="mw-footer__content">
+        <div class="mw-footer__head">
+          <div class="mw-footer__label eyebrow">Got an ambitious vision?</div>
+          <a href="#contact" class="mw-footer__big" data-cursor="Let's build">
+            LET'S TALK →
+          </a>
         </div>
 
-        <div>
-          <span>DEZINE LABS © 2026</span>
-        </div>
+        <div class="mw-footer__row">
+          <div class="mw-footer__socials">
+            <a href="https://www.linkedin.com/in/ayush-poojary-7237362b9" target="_blank" rel="noopener noreferrer" data-cursor="LinkedIn">LinkedIn</a>
+            <a href="https://www.instagram.com/dezine.labs?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" data-cursor="Instagram">Instagram</a>
+            <a href="https://www.fiverr.com/ayush_poojary" target="_blank" rel="noopener noreferrer" data-cursor="Fiverr">Fiverr</a>
+          </div>
 
-        <button type="button" class="mw-footer__top-btn" data-cursor="Top">
-          Back to top ↑
-        </button>
+          <div class="mw-footer__copy">
+            <span>DEZINE LABS © 2026</span>
+          </div>
+
+          <button type="button" class="mw-footer__top-btn" data-cursor="Top">
+            Back to top ↑
+          </button>
+        </div>
       </div>
     </section>
 
@@ -272,6 +227,8 @@
   <script type="module" src="/js/upclose-gallery-mount.tsx"></script>
   <script type="module" src="/js/portfolio-mount.tsx"></script>
   <script type="module" src="/js/crystal-glow-mount.tsx"></script>
+  <script type="module" src="/js/services-mount.tsx"></script>
   <script type="module" src="/js/estimator-mount.tsx"></script>
+  <script type="module" src="/js/footer-meadow-mount.tsx"></script>
 </body>
 </html>

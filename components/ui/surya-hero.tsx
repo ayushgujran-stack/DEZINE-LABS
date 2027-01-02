@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import PlushTile from "@/components/originkit/ui/plush-tile";
+import CursorRingField from "@/components/originkit/ui/cursor-ring-field";
 
 export interface SuryaHeroProject {
   src: string;
@@ -9,16 +11,15 @@ export interface SuryaHeroProject {
 
 export interface SuryaHeroProps {
   headline?: string;
-  portrait?: string;
-  portraitAlt?: string;
+  zMark?: string;
+  zMarkAlt?: string;
   projects?: SuryaHeroProject[];
   infoText?: string;
   copyright?: string;
   navLinks?: { label: string; href: string }[];
-  bioLeft?: string[];
-  bioRight?: string[];
-  bioBottom?: string;
+  bioLines?: string[];
   accent?: string;
+  furColor?: string;
   className?: string;
 }
 
@@ -62,6 +63,23 @@ const CSS = `
   z-index: 1;
 }
 
+/* Interactive atmospheric CursorRingField background */
+.sh-ring-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease 0.2s;
+  will-change: opacity;
+}
+
+.sh-root[data-phase="fan"] .sh-ring-bg,
+.sh-root[data-phase="settle"] .sh-ring-bg,
+.sh-root[data-phase="done"] .sh-ring-bg {
+  opacity: 0.62;
+}
+
 /* Subtle dark veil fading in as #about-helix slides over the pinned hero */
 .sh-exit-veil {
   position: absolute;
@@ -77,28 +95,28 @@ const CSS = `
 .sh-intro-dot-line {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 52%;
   height: 2px;
-  background: #ffffff;
+  background: #00dffe;
   transform: translate(-50%, -50%) scaleX(0);
   transform-origin: center center;
   z-index: 30;
   pointer-events: none;
   opacity: 0;
-  width: clamp(92px, 8vw, 130px);
+  width: clamp(110px, 11vw, 180px);
 }
 
 .sh-root[data-phase="line"] .sh-intro-dot-line {
   opacity: 1;
-  animation: sh-line-expand 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sh-line-expand 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.sh-root[data-phase="monogram"] .sh-intro-dot-line,
+.sh-root[data-phase="plush"] .sh-intro-dot-line,
 .sh-root[data-phase="fan"] .sh-intro-dot-line,
 .sh-root[data-phase="settle"] .sh-intro-dot-line,
 .sh-root[data-phase="done"] .sh-intro-dot-line {
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.3s ease;
 }
 
 /* Giant top headline */
@@ -154,7 +172,7 @@ const CSS = `
   left: var(--sh-g);
   right: var(--sh-g);
   top: calc(var(--sh-g) + clamp(54px, 17.6vw, 266px));
-  z-index: 15;
+  z-index: 25;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
   gap: 16px clamp(16px, 3vw, 48px);
@@ -253,100 +271,55 @@ const CSS = `
   filter: contrast(1.05) saturate(0.88);
 }
 
-/* Center Monogram Anchor */
-.sh-hero-core {
+/* Center Interactive PlushTile fur "Z" showcase */
+.sh-plush-wrap {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  z-index: 20;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.sh-monogram-wrap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(86px, 6.8vw, 116px);
-  transform: translate(-50%, -50%) scaleY(0);
+  top: 58%;
+  width: clamp(240px, 34vmin, 430px);
+  height: clamp(240px, 34vmin, 430px);
+  transform: translate(-50%, -50%) scale(0.88);
+  z-index: 18;
   opacity: 0;
-  transition:
-    transform 0.8s cubic-bezier(0.19, 1, 0.22, 1),
-    opacity 0.45s ease;
+  pointer-events: auto;
   will-change: transform, opacity;
+  transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.19, 1, 0.22, 1);
+  /* Feather outer square corners so CursorRingField glows seamlessly right around the fuzzy cushion */
+  mask-image: radial-gradient(circle at center, #000 54%, rgba(0, 0, 0, 0.85) 68%, transparent 94%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 54%, rgba(0, 0, 0, 0.85) 68%, transparent 94%);
 }
 
-.sh-monogram-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: #ffffff;
+.sh-root[data-phase="plush"] .sh-plush-wrap,
+.sh-root[data-phase="fan"] .sh-plush-wrap {
+  opacity: 1;
+  transform: translate(-50%, -54%) scale(1.04);
 }
 
-/* Portrait Stage Container */
-.sh-portrait-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 16;
-  pointer-events: none;
-  overflow: hidden;
+.sh-root[data-phase="settle"] .sh-plush-wrap {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.sh-portrait-box {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  transform-origin: center center;
-  opacity: 0;
-  will-change: transform, opacity;
-  background: #ffffff;
+.sh-root[data-phase="done"] .sh-plush-wrap {
+  opacity: 1;
 }
 
-.sh-portrait-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 44%;
-  display: block;
-  user-select: none;
-}
-
-.sh-portrait-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-
-/* Settled Bottom Flanking Bio around Portrait */
+/* Agency bio anchored cleanly below the fur Z tile */
 .sh-bio {
   position: absolute;
   left: 50%;
-  bottom: clamp(16px, 2.4vh, 30px);
+  bottom: clamp(18px, 2.8vh, 34px);
   transform: translateX(-50%);
-  width: min(960px, calc(100% - var(--sh-g) * 2));
+  width: min(920px, calc(100% - var(--sh-g) * 2));
   z-index: 22;
-  display: grid;
-  grid-template-columns: 1fr clamp(92px, 7.6vw, 122px) 1fr;
-  grid-template-areas:
-    "tl im tr"
-    "tb tb tb";
-  align-items: end;
-  gap: 8px clamp(14px, 1.8vw, 24px);
+  text-align: center;
   font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  font-size: clamp(13px, 1.45vw, 22px);
+  font-size: clamp(14px, 1.5vw, 22px);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: 0.005em;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #edeae4;
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
@@ -356,26 +329,6 @@ const CSS = `
 .sh-root[data-phase="settle"] .sh-bio,
 .sh-root[data-phase="done"] .sh-bio {
   opacity: 1;
-}
-
-.sh-bio-left {
-  grid-area: tl;
-  text-align: right;
-}
-
-.sh-bio-spacer {
-  grid-area: im;
-  height: clamp(104px, 9.2vw, 146px);
-}
-
-.sh-bio-right {
-  grid-area: tr;
-  text-align: left;
-}
-
-.sh-bio-bottom {
-  grid-area: tb;
-  text-align: center;
 }
 
 .sh-bio-line {
@@ -402,6 +355,11 @@ const CSS = `
   .sh-meta-info {
     display: none;
   }
+  .sh-plush-wrap {
+    top: 56%;
+    width: clamp(230px, 46vw, 340px);
+    height: clamp(230px, 46vw, 340px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -412,24 +370,15 @@ const CSS = `
     top: calc(var(--sh-g) + clamp(48px, 18vw, 118px));
     font-size: 10px;
   }
+  .sh-plush-wrap {
+    top: 54%;
+    width: clamp(240px, 68vw, 310px);
+    height: clamp(240px, 68vw, 310px);
+  }
   .sh-bio {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "im"
-      "tl"
-      "tr"
-      "tb";
-    text-align: center;
-    gap: 4px;
-    font-size: 14px;
-    bottom: 20px;
-  }
-  .sh-bio-left,
-  .sh-bio-right {
-    text-align: center;
-  }
-  .sh-bio-spacer {
-    height: 118px;
+    font-size: 13px;
+    line-height: 1.2;
+    bottom: 24px;
   }
   .sh-fan-card {
     width: 82px;
@@ -437,57 +386,43 @@ const CSS = `
 }
 `;
 
-function DLMonogram({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 120 38"
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-label="DL monogram"
-    >
-      <path d="M0 0H36C51 0 60 7.5 60 19C60 30.5 51 38 36 38H0V0ZM18 11V27H33C39 27 42 24.2 42 19C42 13.8 39 11 33 11H18Z" />
-      <path d="M68 0H86V26H120V38H68V0Z" />
-    </svg>
-  );
-}
-
 const safeClamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export default function SuryaHero({
   headline = "DEZINE LABS",
-  portrait = "/images/ayush-silhouette.jpg",
-  portraitAlt = "Solid black silhouette sketch of Ayush",
+  zMark = "/images/dezine-z-mark.png",
+  zMarkAlt = "DEZINE LABS stylized cyan Z",
   projects = DEFAULT_PROJECTS,
   infoText = "CRAFTING BRAND IDENTITIES, INTERACTIVE WEBSITES, AND 3D MOTION SYSTEMS BUILT TO STAND OUT.",
   copyright = "©2026",
   navLinks = DEFAULT_NAV,
-  bioLeft = ["AYUSH IS THE FOUNDER", "OF DEZINE LABS,"],
-  bioRight = ["BUILDING DIGITAL BRANDS", "AND WEB EXPERIENCES"],
-  bioBottom = "FOR AMBITIOUS TEAMS WORLDWIDE.",
+  bioLines = [
+    "DEZINE LABS — AN INDEPENDENT CREATIVE STUDIO",
+    "BUILDING DIGITAL BRANDS & WEB EXPERIENCES WORLDWIDE.",
+  ],
   accent = "#7fa8ff",
+  furColor = "#1B1D22",
   className,
 }: SuryaHeroProps) {
   const rootRef = React.useRef<HTMLElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const titleRef = React.useRef<HTMLDivElement | null>(null);
   const metaRef = React.useRef<HTMLDivElement | null>(null);
+  const plushRef = React.useRef<HTMLDivElement | null>(null);
   const bioRef = React.useRef<HTMLDivElement | null>(null);
-  const monogramRef = React.useRef<HTMLDivElement | null>(null);
-  const portraitBoxRef = React.useRef<HTMLDivElement | null>(null);
   const veilRef = React.useRef<HTMLDivElement | null>(null);
   const fanRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
-  const [phase, setPhase] = React.useState<"line" | "monogram" | "fan" | "settle" | "done">("line");
-  const phaseRef = React.useRef<"line" | "monogram" | "fan" | "settle" | "done">("line");
+  const [phase, setPhase] = React.useState<"line" | "plush" | "fan" | "settle" | "done">("line");
+  const phaseRef = React.useRef<"line" | "plush" | "fan" | "settle" | "done">("line");
   phaseRef.current = phase;
 
-  const setPhaseSafe = (p: "line" | "monogram" | "fan" | "settle" | "done") => {
+  const setPhaseSafe = (p: "line" | "plush" | "fan" | "settle" | "done") => {
     phaseRef.current = p;
     setPhase(p);
   };
 
-  // Intro choreography (~3.6s), or instant settled under prefers-reduced-motion
+  // Intro choreography (~3.4s), or instant settled under prefers-reduced-motion
   React.useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -500,10 +435,10 @@ export default function SuryaHero({
     }
 
     const timers = [
-      window.setTimeout(() => setPhaseSafe("monogram"), 680),
-      window.setTimeout(() => setPhaseSafe("fan"), 1320),
-      window.setTimeout(() => setPhaseSafe("settle"), 2380),
-      window.setTimeout(() => setPhaseSafe("done"), 3600),
+      window.setTimeout(() => setPhaseSafe("plush"), 600),
+      window.setTimeout(() => setPhaseSafe("fan"), 1220),
+      window.setTimeout(() => setPhaseSafe("settle"), 2250),
+      window.setTimeout(() => setPhaseSafe("done"), 3400),
     ];
 
     return () => {
@@ -517,11 +452,10 @@ export default function SuryaHero({
     const stage = stageRef.current;
     const titleEl = titleRef.current;
     const metaEl = metaRef.current;
+    const plushEl = plushRef.current;
     const bioEl = bioRef.current;
-    const monoEl = monogramRef.current;
-    const portEl = portraitBoxRef.current;
     const veilEl = veilRef.current;
-    if (!root || !stage || !titleEl || !metaEl || !bioEl || !monoEl || !portEl || !veilEl) return;
+    if (!root || !stage || !titleEl || !metaEl || !plushEl || !bioEl || !veilEl) return;
 
     const reduced =
       typeof window !== "undefined" &&
@@ -553,106 +487,68 @@ export default function SuryaHero({
       const ph = phaseRef.current;
       const mobile = W < 640;
 
-      // Base settled portrait dimensions (matches Surya Aditya's ~0.828 framed box)
-      const pw = mobile ? 96 : Math.min(122, Math.max(96, W * 0.076));
-      const phBox = pw / 0.8276;
-      const bottomOffset = mobile ? 104 : Math.max(38, Math.min(54, H * 0.056));
-      const settledPortCenterY = H - bottomOffset - phBox / 2;
-      const settledPortScaleX = pw / W;
-      const settledPortScaleY = phBox / H;
-      const basePortY = settledPortCenterY - H / 2;
-
-      // Multi-speed parallax exit across headline, sub-bar, monogram, portrait, bio & dark veil
+      // Multi-speed parallax exit
       if (ph === "done") {
         titleEl.style.transition = "none";
         metaEl.style.transition = "none";
+        plushEl.style.transition = "none";
         bioEl.style.transition = "none";
         titleEl.style.transform = `translate3d(0, ${(-p * 140).toFixed(2)}px, 0)`;
         titleEl.style.opacity = (1 - p * 0.55).toFixed(3);
         metaEl.style.transform = `translate3d(0, ${(-p * 52).toFixed(2)}px, 0)`;
         metaEl.style.opacity = (1 - p * 0.85).toFixed(3);
-        bioEl.style.transform = `translate3d(-50%, ${(p * 42).toFixed(2)}px, 0)`;
+        plushEl.style.transform = `translate3d(-50%, calc(-50% + ${(p * 62).toFixed(2)}px), 0) scale(${(1 - p * 0.06).toFixed(3)})`;
+        plushEl.style.opacity = (1 - p * 0.5).toFixed(3);
+        bioEl.style.transform = `translate3d(-50%, ${(p * 36).toFixed(2)}px, 0)`;
         bioEl.style.opacity = (1 - p * 0.8).toFixed(3);
       } else {
         titleEl.style.transform = "";
         titleEl.style.opacity = "";
         metaEl.style.transform = "";
         metaEl.style.opacity = "";
+        plushEl.style.transform = "";
+        plushEl.style.opacity = "";
         bioEl.style.transform = "";
         bioEl.style.opacity = "";
       }
 
-      // Portrait placement by phase + gentle opposing parallax drift on scroll
-      if (ph === "line" || ph === "monogram") {
-        portEl.style.opacity = "0";
-        portEl.style.transform = `translate3d(-50%, calc(-50% + 12px), 0) scale(${settledPortScaleX.toFixed(4)}, ${settledPortScaleY.toFixed(4)})`;
-      } else if (ph === "fan") {
-        portEl.style.opacity = "1";
-        portEl.style.transition = "transform 0.85s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.45s ease";
-        portEl.style.transform = `translate3d(-50%, calc(-50% + ${(phBox * 0.16).toFixed(1)}px), 0) scale(${(settledPortScaleX * 1.18).toFixed(4)}, ${(settledPortScaleY * 1.18).toFixed(4)})`;
-      } else if (ph === "settle") {
-        portEl.style.opacity = "1";
-        portEl.style.transition = "transform 0.95s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease";
-        portEl.style.transform = `translate3d(-50%, calc(-50% + ${basePortY.toFixed(2)}px), 0) scale(${settledPortScaleX.toFixed(4)}, ${settledPortScaleY.toFixed(4)})`;
-      } else {
-        portEl.style.transition = "none";
-        portEl.style.opacity = "1";
-        const driftY = basePortY + p * 54;
-        const scaleMult = 1 + p * 0.06;
-        portEl.style.transform = `translate3d(-50%, calc(-50% + ${driftY.toFixed(2)}px), 0) scale(${(settledPortScaleX * scaleMult).toFixed(4)}, ${(settledPortScaleY * scaleMult).toFixed(4)})`;
-      }
-
-      // Monogram placement by phase + faster upward parallax drift on scroll
-      const monoSettledY = settledPortCenterY - H / 2 - phBox / 2 - (mobile ? 24 : 30);
-      if (ph === "line") {
-        monoEl.style.opacity = "0";
-        monoEl.style.transform = `translate(-50%, -50%) scaleY(0.05)`;
-      } else if (ph === "monogram") {
-        monoEl.style.opacity = "1";
-        monoEl.style.transform = `translate(-50%, -50%) scaleY(1)`;
-      } else if (ph === "fan") {
-        monoEl.style.opacity = "1";
-        monoEl.style.transform = `translate(-50%, calc(-50% - ${(phBox * 0.62).toFixed(1)}px)) scaleY(1)`;
-      } else if (ph === "settle") {
-        monoEl.style.opacity = "1";
-        monoEl.style.transition = "transform 0.95s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease";
-        monoEl.style.transform = `translate(-50%, calc(-50% + ${monoSettledY.toFixed(2)}px)) scaleY(1)`;
-      } else {
-        monoEl.style.transition = "none";
-        const monoDriftY = monoSettledY - p * 68;
-        const monoScale = 1 - p * 0.06;
-        monoEl.style.opacity = (1 - p * 0.65).toFixed(3);
-        monoEl.style.transform = `translate(-50%, calc(-50% + ${monoDriftY.toFixed(2)}px)) scale(${monoScale.toFixed(3)})`;
-      }
-
-      // 6-client thumbnail arc during "fan", collapse behind portrait on "settle"/"done"
+      // 6-client thumbnail arc during "fan", collapse cleanly behind the fur Z tile
       const total = projects.length;
       fanRefs.current.forEach((card, i) => {
         if (!card) return;
         const rel = i - (total - 1) / 2;
         if (ph === "fan") {
-          const spreadX = mobile ? rel * 58 : rel * Math.min(205, W * 0.145);
-          const arcY = -Math.pow(Math.abs(rel), 1.55) * (mobile ? 12 : 24) + (mobile ? 10 : 18);
+          const spreadX = mobile ? rel * 58 : rel * Math.min(220, W * 0.16);
+          const arcY = -Math.pow(Math.abs(rel), 1.5) * (mobile ? 12 : 24) + (mobile ? 28 : 44);
           const rotY = -rel * 8;
           const rotZ = rel * 2.2;
-          card.style.opacity = "1";
+          card.style.opacity = "0.96";
           card.style.transitionDelay = `${Math.abs(rel) * 55}ms`;
           card.style.transform = `translate3d(${spreadX.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(1)`;
-        } else if (ph === "settle") {
-          card.style.opacity = "0";
-          card.style.transitionDelay = "0ms";
-          card.style.transform = `translate3d(0, ${basePortY.toFixed(1)}px, 0) scale(0.32)`;
         } else {
           card.style.opacity = "0";
           card.style.transitionDelay = "0ms";
-          card.style.transform = `translate3d(0, 0, 0) scale(0.35)`;
+          card.style.transform = `translate3d(0, 48px, 0) scale(0.32)`;
         }
       });
 
       // Subtle dark veil fades in as #about-helix overlaps #hero
       veilEl.style.opacity = (p * 0.65).toFixed(3);
+
+      // Mark fixed hero occluded when completely covered by <main> so WebGL children pause GPU work
+      const occluded = root.getBoundingClientRect().bottom <= -40;
+      if (occluded) {
+        if (stage.dataset.occluded !== "true") {
+          stage.dataset.occluded = "true";
+          stage.style.visibility = "hidden";
+        }
+      } else if (stage.dataset.occluded === "true") {
+        stage.dataset.occluded = "false";
+        stage.style.visibility = "";
+      }
     };
 
+    let lastGoal = -1;
     const tick = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
@@ -660,19 +556,40 @@ export default function SuryaHero({
       const k = 1 - Math.exp(-dt / 85);
       cur += (goal - cur) * k;
       if (Math.abs(goal - cur) < 0.0001) cur = goal;
-      draw();
+      if (cur !== lastGoal || goal !== cur) {
+        lastGoal = cur;
+        draw();
+      }
+      if (document.hidden || (goal >= 1 && cur >= 1 && root.getBoundingClientRect().bottom <= -40)) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
 
-    const ro = new ResizeObserver(() => draw());
+    const wake = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("scroll", wake, { passive: true });
+    document.addEventListener("visibilitychange", wake);
+    const ro = new ResizeObserver(() => {
+      draw();
+      wake();
+    });
     ro.observe(stage);
 
     cur = getScrollProgress();
     draw();
-    raf = requestAnimationFrame(tick);
+    wake();
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", wake);
+      document.removeEventListener("visibilitychange", wake);
       ro.disconnect();
     };
   }, [projects.length]);
@@ -717,6 +634,19 @@ export default function SuryaHero({
       <style>{CSS}</style>
 
       <div ref={stageRef} className="sh-stage">
+        {/* Interactive Originkit CursorRingField background */}
+        <div className="sh-ring-bg" aria-hidden="true">
+          <CursorRingField
+            background="#000000"
+            colors={{ items: ["#00DFFE", "#7FA8FF", "#0A1020"] }}
+            density={260}
+            dotSize={110}
+            speed={5}
+            cameraDistance={160}
+            ring={{ push: 35, width: 9, radius: 13, turbulence: 70 }}
+          />
+        </div>
+
         <div className="sh-intro-dot-line" aria-hidden="true" />
 
         {/* Massive full-width top headline */}
@@ -775,45 +705,54 @@ export default function SuryaHero({
           ))}
         </div>
 
-        {/* Framed B&W silhouette portrait */}
-        <div className="sh-portrait-stage" aria-hidden="true">
-          <div ref={portraitBoxRef} className="sh-portrait-box">
-            <img
-              src={portrait}
-              alt={portraitAlt}
-              className="sh-portrait-img"
-              loading="eager"
-              draggable={false}
-            />
-            <div className="sh-portrait-grain" />
-          </div>
+        {/* Center-stage Interactive PlushTile fur cushion with DEZINE LABS stylized cyan Z */}
+        <div ref={plushRef} className="sh-plush-wrap">
+          <PlushTile
+            image={{ src: zMark, alt: zMarkAlt }}
+            background="#000000"
+            furColor={furColor}
+            scale={108}
+            radius={48}
+            puff={6}
+            breeze={2.5}
+            artwork={{ fit: "contain", size: 78, offsetY: 0 }}
+            fur={{ density: 5, length: 6, lift: 5, frizz: 6, flow: "art" }}
+            entrance={{ animate: true, delay: 0.15, duration: 1.5 }}
+            response={{ reach: 5, strength: 6, parallax: 4, dragRotate: false, dragIntensity: 5 }}
+            advanced={{
+              glow: 44,
+              lens: 20,
+              seed: 0,
+              clump: 28,
+              crimp: 20,
+              sheen: 30,
+              bounce: 38,
+              emboss: 58,
+              shadow: 32,
+              tipFade: 24,
+              edgeFlow: 78,
+              rimLight: 96,
+              rimShare: 26,
+              hairWidth: 0.85,
+              rootShade: 62,
+              undercoat: 20,
+              depthShade: 46,
+              keyFalloff: 72,
+              lightAngle: 100,
+              lightColor: "#E8F6FF",
+              colorJitter: 20,
+              lightHeight: 42,
+            }}
+          />
         </div>
 
-        {/* Geometric DL monogram anchor */}
-        <div className="sh-hero-core" aria-hidden="true">
-          <div ref={monogramRef} className="sh-monogram-wrap">
-            <DLMonogram className="sh-monogram-svg" />
-          </div>
-        </div>
-
-        {/* Flanking bold intro bio around bottom-center portrait */}
+        {/* Clean agency statement anchored below the fur Z tile */}
         <div ref={bioRef} className="sh-bio">
-          <div className="sh-bio-left">
-            {bioLeft.map((line) => (
-              <span key={line} className="sh-bio-line">
-                {line}
-              </span>
-            ))}
-          </div>
-          <div className="sh-bio-spacer" aria-hidden="true" />
-          <div className="sh-bio-right">
-            {bioRight.map((line) => (
-              <span key={line} className="sh-bio-line">
-                {line}
-              </span>
-            ))}
-          </div>
-          <div className="sh-bio-bottom">{bioBottom}</div>
+          {bioLines.map((line) => (
+            <span key={line} className="sh-bio-line">
+              {line}
+            </span>
+          ))}
         </div>
 
         {/* Subtle dark veil fading in while next section slides over #hero */}
